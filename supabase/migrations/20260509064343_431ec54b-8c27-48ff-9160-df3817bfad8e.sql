@@ -1,0 +1,1 @@
+ALTER TABLE public.invites ADD COLUMN IF NOT EXISTS template_id text NOT NULL DEFAULT 'royal-marigold';
