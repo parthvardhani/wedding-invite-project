@@ -76,7 +76,7 @@ export function RoyalCinematicTemplate({ data }: Props) {
   const [isOpen, setIsOpen] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [activePhotoIdx, setActivePhotoIdx] = useState<number | null>(null);
-  
+
   // RSVP Form State
   const [rsvpName, setRsvpName] = useState("");
   const [rsvpAttending, setRsvpAttending] = useState<"yes" | "no">("yes");
@@ -186,7 +186,7 @@ export function RoyalCinematicTemplate({ data }: Props) {
               <Heart className="h-10 w-10 text-[#c9953a] fill-[#c9953a] animate-pulse" />
             </div>
           </div>
-          
+
           <p className="text-xs uppercase tracking-[0.4em] text-[#c9953a] font-medium mb-3">
             || श्री गणेशाय नमः ||
           </p>
@@ -210,7 +210,7 @@ export function RoyalCinematicTemplate({ data }: Props) {
 
       {/* Main Invitation Web App Layout (Max 430px Mobile Centered) */}
       <main className="relative w-full max-w-[430px] min-h-screen bg-[#fdfaf5] text-[#4a3424] shadow-[0_0_50px_rgba(139,115,85,0.15)] sm:border-x sm:border-[#c9953a]/30 overflow-x-hidden z-10 flex flex-col pb-24">
-        
+
         {/* Header Invocation */}
         <div className="pt-10 pb-4 text-center px-4 bg-gradient-to-b from-[#1c0d05] to-[#fdfaf5]">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#7a1f3d]/90 border border-[#c9953a]/60 text-[#f5d6a0] text-xs uppercase tracking-[0.3em] font-medium shadow-md">
@@ -230,7 +230,7 @@ export function RoyalCinematicTemplate({ data }: Props) {
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#1c0d05]/90 via-transparent to-black/20" />
-              
+
               <div className="absolute bottom-6 inset-x-4 text-[#f5d6a0]">
                 <p className="text-xs uppercase tracking-[0.3em] font-semibold text-[#c9953a] mb-1">
                   We are getting married
@@ -310,7 +310,7 @@ export function RoyalCinematicTemplate({ data }: Props) {
                   className="relative rounded-2xl bg-white border-2 border-[#c9953a]/30 p-5 shadow-md hover:shadow-xl transition-all overflow-hidden"
                 >
                   <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-bl from-[#7a1f3d]/10 to-transparent rounded-bl-full pointer-events-none" />
-                  
+
                   <div className="flex items-center gap-3 mb-3">
                     <div className="h-10 w-10 rounded-full bg-[#7a1f3d] text-[#f5d6a0] flex items-center justify-center font-display text-lg font-bold shadow-md border border-[#c9953a]">
                       {i + 1}
@@ -415,7 +415,7 @@ export function RoyalCinematicTemplate({ data }: Props) {
             >
               <X className="h-6 w-6" />
             </button>
-            
+
             <img
               src={data.gallery[activePhotoIdx].url}
               alt="Full size"
