@@ -68,9 +68,9 @@ export const SPECIES_PRESETS: Record<WildflowerSpeciesId, SpeciesPreset> = {
     baseColor: "#E5DAC0",
     tipColor: WILDFLOWER_PALETTE.warmIvory,
     edgeColor: "#C8BCA2",
-    centerColor: "#D4AF5A",
+    centerColor: "#E8C66A",
     centerRadius: 0.30,
-    relativeScale: 0.78,
+    relativeScale: 0.90,
   },
   "forget-me-not": {
     id: "forget-me-not",
@@ -90,7 +90,7 @@ export const SPECIES_PRESETS: Record<WildflowerSpeciesId, SpeciesPreset> = {
     edgeColor: "#8E86AD",
     centerColor: WILDFLOWER_PALETTE.butterYellow,
     centerRadius: 0.18,
-    relativeScale: 0.56,
+    relativeScale: 0.78,
   },
   buttercup: {
     id: "buttercup",
@@ -110,7 +110,7 @@ export const SPECIES_PRESETS: Record<WildflowerSpeciesId, SpeciesPreset> = {
     edgeColor: "#CCA95E",
     centerColor: WILDFLOWER_PALETTE.goldenPollen,
     centerRadius: 0.21,
-    relativeScale: 0.68,
+    relativeScale: 0.86,
   },
   bud: {
     id: "bud",

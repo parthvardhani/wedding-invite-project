@@ -8,8 +8,8 @@ export const WILDFLOWER_PALETTE = {
   lavenderDeep: "#8D86A8",
   sageGreen: "#89977D",
   oliveGreen: "#65765D",
-  goldenPollen: "#B99A53",
-  warmAmber: "#C8A452",
+  goldenPollen: "#E5C163",
+  warmAmber: "#F2D785",
   creamBg: "#FAF8F3",
 } as const;
 

@@ -166,26 +166,30 @@ void main() {
   vec3 V = normalize(vViewDir);
   vec3 L = normalize(uKeyLightPos - vWorldPos);
 
-  vec3 col = mix(uBaseColor, uTipColor, smoothstep(0.08, 0.82, v));
+  // Soft luminous base-to-tip gradient with subtle radial petal veining
+  vec3 col = mix(uBaseColor, uTipColor, smoothstep(0.06, 0.80, v));
 
-  float edgeMask = smoothstep(0.76, 1.0, absU) * 0.45 + smoothstep(0.85, 1.0, v) * 0.35;
-  col = mix(col, uEdgeColor, clamp(edgeMask, 0.0, 1.0) * 0.38);
+  float edgeMask = smoothstep(0.74, 1.0, absU) * 0.48 + smoothstep(0.84, 1.0, v) * 0.36;
+  col = mix(col, uEdgeColor, clamp(edgeMask, 0.0, 1.0) * 0.34);
 
   if (uShapeType > 4.5) {
     float midVein = exp(-absU * absU * 48.0) * (1.0 - v * 0.45);
     col = mix(col, uEdgeColor * 1.15, midVein * 0.45);
   } else {
-    float ridgeShade = sin(absU * 12.0) * 0.5 + 0.5;
-    col *= (1.0 - uRidgeAmp * 0.8 + uRidgeAmp * 1.4 * ridgeShade);
+    float ridgeShade = sin(absU * 16.0 - v * 2.5) * 0.5 + 0.5;
+    col *= (1.0 - uRidgeAmp * 0.7 + uRidgeAmp * 1.6 * ridgeShade);
+    // Warm sunlit throat bounce near the pollen centre
+    float throatGlow = exp(-v * 6.5) * 0.12;
+    col += vec3(0.95, 0.82, 0.48) * throatGlow;
   }
 
-  float wrap = clamp((dot(N, L) + 0.65) / 1.65, 0.0, 1.0);
+  float wrap = clamp((dot(N, L) + 0.70) / 1.70, 0.0, 1.0);
   float ndotv = clamp(dot(N, V), 0.0, 1.0);
-  float rim = pow(1.0 - ndotv, 3.0);
+  float rim = pow(1.0 - ndotv, 2.6);
 
-  vec3 lit = col * (0.82 + 0.24 * wrap);
-  lit += uTipColor * rim * 0.09;
-  lit *= mix(0.90, 1.0, smoothstep(0.0, 0.32, v));
+  vec3 lit = col * (0.84 + 0.24 * wrap);
+  lit += uTipColor * rim * 0.16;
+  lit *= mix(0.92, 1.0, smoothstep(0.0, 0.28, v));
 
   gl_FragColor = vec4(lit, 1.0);
   #include <colorspace_fragment>
@@ -317,13 +321,25 @@ export function createWildflowerMesh(
   }
 
   let centerGroup: THREE.Group | null = null;
-  let centerMat: THREE.MeshBasicMaterial | null = null;
-  let pollenMat: THREE.MeshBasicMaterial | null = null;
+  let centerMat: THREE.MeshStandardMaterial | null = null;
+  let pollenMat: THREE.MeshStandardMaterial | null = null;
 
   if (preset.centerColor && preset.centerRadius > 0) {
     centerGroup = new THREE.Group();
-    centerMat = new THREE.MeshBasicMaterial({ color: preset.centerColor });
-    pollenMat = new THREE.MeshBasicMaterial({ color: "#E7CC82" });
+    centerMat = new THREE.MeshStandardMaterial({
+      color: preset.centerColor,
+      emissive: preset.centerColor,
+      emissiveIntensity: 0.32,
+      roughness: 0.78,
+      metalness: 0.0,
+    });
+    pollenMat = new THREE.MeshStandardMaterial({
+      color: "#F8E59E",
+      emissive: "#F2D785",
+      emissiveIntensity: 0.35,
+      roughness: 0.7,
+      metalness: 0.0,
+    });
     const cGeo = getSharedCenterGeometry();
 
     // Softly domed central disc

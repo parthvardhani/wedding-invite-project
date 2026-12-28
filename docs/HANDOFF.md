@@ -1,15 +1,44 @@
-# Current task — Phase 3A
+# Current handoff — Phase 3A visual review
 
-First inspect repository instructions, git status, package scripts, production hero, lab and reusable modules. At handoff screenshot there were 26 source-control changes on main; current state unknown. Report existing changes and propose a safe checkpoint; do not commit without approval. Do not run another agent concurrently on same files.
+## Status
 
-After user authorizes implementation, integrate existing Phase 2E engine into actual landing page headline, preferably via BotanicalHeadlineEffect.tsx or existing conventions. Extract shared interaction logic without duplicating engine. Preserve /flower-lab and original prototypes. Do not redesign flowers or landing page.
+Phase 3A production hero integration is implemented in the working tree. Stop here for user visual review; do not advance to Phase 3B without that review. The landing page content and existing heading markup/layout are preserved. The former `ThreeFlowers` effect has been replaced by the Phase 2E based `BotanicalHeadlineEffect`. The Flower Lab and standalone prototypes remain.
 
-Attach to real semantic headline DOM; sample actual glyph contours, respecting italic spans, responsive wrapping, font loading and resize. Transparent pointer-events:none overlay, no layout shifts, clipping or horizontal overflow. Correct coordinate transforms, DPR and stacking; avoid covering important glyph strokes or encroaching on subheading/CTA. Keep original headline intact. Use central config in FLOWER_EFFECT.md and reversible internal feature flag (no public toggle).
+The approved pre-implementation checkpoint is local commit `8bfb806` (`checkpoint: preserve existing wedding invite work`). It includes the exact 33-file set reviewed with the user. No remote push was made. Phase 3A implementation and documentation edits are currently uncommitted and unstaged.
 
-Idle: clean headline, no automatic blooms. Fine-pointer proximity: eligible anchors grow stems then unfurl petals with subtle stagger; avoid restarting on each movement. Preserve outward normals, collision avoidance, stable seeds and independent head orientation. Cap growing clusters at four; bound total including retracting. Exit: smooth complete retraction, continuous reversal on re-entry. Touch-only and reduced-motion: clean static headline. WebGL unavailable/context failure: graceful static fallback.
+## Implementation shape
 
-Use one renderer for hero; reuse resources, avoid per-pointer allocations and per-frame React state updates. Lazy load where practical without delaying text. Stop rAF when settled/idle (unless genuinely needed for visible motion); pause offscreen and document hidden. Dispose owned resources and cancel listeners/observers/frames on unmount; never dispose shared resources still in use.
+- `src/routes/index.tsx` still owns the actual heading and landing page. It measures the rendered text after font readiness and on font-load, heading resize and window resize events.
+- `BotanicalHeadlineEffect.tsx` overlays the semantic heading without replacing its text or affecting layout. It lazily loads the existing cluster and rendering modules on nearby fine-pointer activity, runs seeded growth/retraction on one animation loop, and disposes its owned clusters and listeners on unmount.
+- `wildflower/typographyAnchors.ts` holds the exact anchor eligibility and focal selection functions now shared by production and `TypographyCompositionLab.tsx`.
+- `HERO_BOTANICAL_CONFIG` in `config.ts` is the central Phase 3A config and internal feature switch. Current values are recorded in `FLOWER_EFFECT.md`.
+- The hero overlay is now above the heading, while a 0.23-font-size head clearance test rejects bloom locations that intersect sampled glyph edges. Anchor selection reserves word regions for “Forever”, “Begins”, “with”, and “Invitation”. Hero stems are shorter/thinner and more curved, with two or three seeded leaves. The heading wrapper explicitly uses the normal arrow cursor.
+- Production flowers use the high-resolution petal grid. The shared renderer draws at device pixel ratio (up to 3×), updates on ratio changes, and disables smoothing for the final canvas blit.
+- `ThreeFlowers.tsx` is deleted because production now uses the Phase 2E integration. Existing garden/lab/prototype implementations remain available.
 
-Validate initial idle, slow and rapid cursor movement, exit/re-entry, complete retraction, desktop/mobile wrapping, touch, reduced motion, resize/font load, scroll offscreen, WebGL failure, repeated cycles and feature flag off. Check /flower-lab regressions. Run npm run build and available relevant tests. Capture browser screenshots and production metrics if tools permit; distinguish CPU submit from GPU timing and isolated lab from production. Report unavailable tests. Stop after 3A for user visual review.
+## Validation evidence
 
-Deliver: modified files, architecture, final config, flag location, actual URL, build/test results, browser evidence and limitations. Do not claim completion from build alone.
+- `npm run build` passes. Build output contains existing `inputValidator()` deprecation and Cloudflare/Wrangler config warnings.
+- Direct ESLint passes for the new effect, config and extracted anchor module. `npm run lint` fails at the installed wrapper (`require('../package.json')` missing). Direct full-project lint produces many existing formatting errors; the expanded touched-file lint also reports baseline formatting in older files.
+- Project TypeScript check reports one existing unrelated error in `src/router.tsx:63`: the error route component types `error` as `Error`, while TanStack currently supplies `unknown`.
+- `git diff --check` passes.
+- Vite is running at `http://127.0.0.1:8080/` and returned HTTP 200 when queried with escalation. Native Chrome rendered the landing route. Browser automation discovery reports its host unavailable; Chrome's native UI is intermittently stale after reload/build.
+- Prior live Chrome interaction verification during this task showed pointer-driven growth at more than one heading region, rapid movement, and complete retraction. The present Chrome screenshot shows the preserved landing layout and static clean heading with sampling debug hidden. A fresh post-change flower animation capture and current `/flower-lab` regression capture could not be reliably obtained from the stale browser UI.
+
+Unverified: touch-only/mobile, reduced-motion, font/resize timing, hidden-tab/offscreen pausing, WebGL failure, multiple browser engines and production metrics. The user-requested visual refinements have not yet had a fresh live pointer screenshot/review. The isolated Phase 2E lab benchmark must not be used as production/GPU evidence.
+
+## Existing checkpoint risks for a separate review
+
+The approved checkpoint intentionally includes unrelated React Start/package/lockfile and Supabase edits. They were not changed during Phase 3A. Review those separately. In particular, the pre-existing Supabase admin-client fallback/public publishable key handling needs its own security/configuration review; do not fold that into the botanical change without a separate task.
+
+## Review and next actions
+
+Open `http://127.0.0.1:8080/`. The current development tab has sampling debug hidden. If the overlay appears, click **Hide Sampling Debug**; then move a mouse or pen slowly near the headline and away to inspect growing and retracting. The debug control is development-only and is absent from production. Review flower size, placement, subtlety and overlap with the heading/subheading.
+
+After approval, capture reliable current screenshots and complete the still-unverified interaction/accessibility checks. Then record the visual decision and proceed only to the next approved phase. No implementation commit has been created after `8bfb806`.
+
+## Landing page 5-column iPhone showcase (latest)
+
+- Added `src/components/landing/IPhoneShowcase.tsx` and integrated it into `src/routes/index.tsx` below the hero CTA, replacing the single centered iPhone mockup while preserving the hero headline, botanical effect, copy, fonts, colors, and `Signature Templates` section.
+- Layout: Responsive 5-column showcase (`lg:grid lg:grid-cols-5 lg:gap-5 lg:px-6`) on desktop (`>= 1024px`) with 2 iPhones per column (10 total) (`max-w-[238px]`, `aspect-[9/19]`, `rounded-[2.25rem]`, `border-[6px] border-[#1A1C19]`, Dynamic Island notch), and a horizontally scrollable snap carousel (`flex flex-nowrap overflow-x-auto snap-x snap-mandatory gap-4 px-5 pb-4`, `w-[68vw] max-w-[238px] snap-center`) on mobile/tablet (`< 1024px`). Outer columns sit highest, inner columns stagger `lg:mt-16`, and the center column staggers `lg:mt-32` with `screen-hero-invite.png` at the top. All 10 iPhones now use custom PNG screen assets. On initial load, CSS keyframe `iphone-column-rise` smoothly moves each frame/column from `translate3d(0, 220px, 0)` to its default position with staggered delays (`480ms`, `280ms`, `120ms`, `280ms`, `480ms`), and `hero-fade-up` animates the hero headline, subheading, and CTA. Scroll-driven rAF parallax shifts columns at `[-110, -45, 55, -45, -110]` on desktop and applies inner screen depth drift (`±28px`, `scale(1.1)`); both animations respect `prefers-reduced-motion: reduce`.
+- Validation: `npm run build`, direct ESLint on `IPhoneShowcase.tsx`, and `git diff --check` pass. Live Chrome DevTools browser automation was unavailable (`DevToolsActivePort` not found), so visual layout in a live browser remains unverified by automation and should be visually inspected at `http://127.0.0.1:8080/`.

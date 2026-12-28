@@ -3,10 +3,14 @@ import { RotateCcw } from "lucide-react";
 import {
   sampleGlyphContours,
   type GlyphSamplingResult,
-  type SampledPoint,
 } from "@/lib/sample-text-points";
 import type { WildflowerSpeciesId } from "./wildflower/species";
 import type { WildflowerClusterInstance } from "./wildflower/WildflowerCluster";
+import {
+  buildEligibleAnchors,
+  selectClusteredAnchors,
+  type EligibleAnchor,
+} from "./wildflower/typographyAnchors";
 
 type DensityPreset = "sparse" | "balanced" | "lush";
 type InteractionMode = "preset" | "cursor";
@@ -19,86 +23,6 @@ const DENSITY_COUNTS: Record<DensityPreset, number> = {
 
 const PAD = 100;
 const MAX_CURSOR_ACTIVE = 4;
-
-interface EligibleAnchor {
-  pt: SampledPoint;
-  adjDirX: number;
-  adjDirY: number; // canvas Y-down
-  stemLen: number;
-  projTipX: number;
-  projTipY: number;
-}
-
-function buildEligibleAnchors(
-  sampling: GlyphSamplingResult,
-  stemLengthRatio: number,
-  minSpacingRatio: number
-): EligibleAnchor[] {
-  const { points, maskCanvas, width, height, fontSize } = sampling;
-  const ctx = maskCanvas.getContext("2d", { willReadFrequently: true });
-  const imgData = ctx ? ctx.getImageData(0, 0, width, height).data : null;
-
-  const isOccluded = (x: number, y: number) => {
-    if (!imgData) return false;
-    const ix = Math.round(x);
-    const iy = Math.round(y);
-    if (ix < 0 || iy < 0 || ix >= width || iy >= height) return false;
-    return imgData[(iy * width + ix) * 4 + 3] > 64;
-  };
-
-  const minSpacing = fontSize * minSpacingRatio;
-  const minSpacing2 = minSpacing * minSpacing;
-  const selected: EligibleAnchor[] = [];
-
-  for (const pt of points) {
-    // Blend outward normal with subtle upward bias (canvas -Y is up)
-    const bx = pt.normalX;
-    const by = pt.normalY - 0.25;
-    const bLen = Math.hypot(bx, by) || 1;
-    const adjDirX = bx / bLen;
-    const adjDirY = by / bLen;
-
-    const stemLen = fontSize * (stemLengthRatio * (0.85 + pt.seed * 0.35));
-    const projTipX = pt.x + adjDirX * stemLen;
-    const projTipY = pt.y + adjDirY * stemLen;
-
-    // Reject placements where the projected stem midpoint or flower tip hits another letter
-    const midX = pt.x + adjDirX * (stemLen * 0.55);
-    const midY = pt.y + adjDirY * (stemLen * 0.55);
-    if (isOccluded(midX, midY) || isOccluded(projTipX, projTipY)) continue;
-
-    // Enforce minimum spatial separation
-    let tooClose = false;
-    for (const s of selected) {
-      if ((s.pt.x - pt.x) ** 2 + (s.pt.y - pt.y) ** 2 < minSpacing2) {
-        tooClose = true;
-        break;
-      }
-    }
-    if (!tooClose) {
-      selected.push({ pt, adjDirX, adjDirY, stemLen, projTipX, projTipY });
-    }
-  }
-
-  return selected;
-}
-
-function selectClusteredAnchors(anchors: EligibleAnchor[], count: number): EligibleAnchor[] {
-  if (anchors.length === 0) return [];
-  // Art-direction focal regions: beginning of "Forever", upper "Begins", ending of "Invitation"
-  const focalCenters = [
-    { nx: 0.08, ny: 0.24 },
-    { nx: 0.50, ny: 0.20 },
-    { nx: 0.80, ny: 0.78 },
-  ];
-
-  const scored = anchors.map((a) => ({
-    a,
-    dist: Math.min(...focalCenters.map((fc) => Math.hypot(a.pt.nx - fc.nx, a.pt.ny - fc.ny))),
-  }));
-  scored.sort((x, y) => x.dist - y.dist);
-  return scored.slice(0, count).map((s) => s.a);
-}
 
 export function TypographyCompositionLab({ seed }: { seed: number }) {
   const headlineRef = useRef<HTMLParagraphElement>(null);

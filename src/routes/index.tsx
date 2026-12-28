@@ -3,11 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { TEMPLATES } from "@/lib/templates";
 import { createInvite } from "@/lib/invites.functions";
 import { sampleGlyphContours, type GlyphSamplingResult } from "@/lib/sample-text-points";
-import { ThreeFlowers } from "@/components/hero-flowers/ThreeFlowers";
-import {
-  SamplingDebugOverlay,
-  type DebugLayers,
-} from "@/components/hero-flowers/SamplingDebugOverlay";
+import { BotanicalHeadlineEffect } from "@/components/hero-flowers/BotanicalHeadlineEffect";
+import { IPhoneShowcase } from "@/components/landing/IPhoneShowcase";
 import { toast } from "sonner";
 import {
   ArrowDown,
@@ -119,17 +116,7 @@ function Landing() {
   const navigate = useNavigate();
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [selectedOccasionId, setSelectedOccasionId] = useState<string>(OCCASIONS[0].id);
-  const [heroHovered, setHeroHovered] = useState(false);
   const [sampling, setSampling] = useState<GlyphSamplingResult | null>(null);
-  const [cursorPos, setCursorPos] = useState<{ x: number; y: number } | null>(null);
-  const [showDebug, setShowDebug] = useState(true);
-  const [debugLayers, setDebugLayers] = useState<DebugLayers>({
-    mask: true,
-    contours: true,
-    anchors: true,
-    normals: true,
-    tangents: true,
-  });
   const headlineRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -139,13 +126,33 @@ function Landing() {
       setSampling(sampleGlyphContours(el));
     };
 
-    if (document.fonts?.ready) {
-      document.fonts.ready.then(updatePoints);
-    } else {
-      updatePoints();
-    }
-    window.addEventListener("resize", updatePoints);
-    return () => window.removeEventListener("resize", updatePoints);
+    let active = true;
+    let measureFrame = 0;
+    const measure = () => {
+      if (!active || measureFrame !== 0) return;
+      measureFrame = requestAnimationFrame(() => {
+        measureFrame = 0;
+        if (active) updatePoints();
+      });
+    };
+    if (document.fonts?.ready) void document.fonts.ready.then(measure);
+    else updatePoints();
+
+    const el = headlineRef.current;
+    const resizeObserver =
+      el && typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(measure)
+        : null;
+    if (el) resizeObserver?.observe(el);
+    window.addEventListener("resize", measure);
+    document.fonts?.addEventListener?.("loadingdone", measure);
+    return () => {
+      active = false;
+      if (measureFrame !== 0) cancelAnimationFrame(measureFrame);
+      resizeObserver?.disconnect();
+      document.fonts?.removeEventListener?.("loadingdone", measure);
+      window.removeEventListener("resize", measure);
+    };
   }, []);
 
   const selectedIndex = OCCASIONS.findIndex((o) => o.id === selectedOccasionId);
@@ -164,108 +171,42 @@ function Landing() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF8F3] text-[#1A1C19]">
+    <div className="min-h-screen bg-[#FAF8F3] text-[#1A1C19] overflow-x-clip">
       {/* Centered Minimal Hero */}
-      <section className="max-w-3xl mx-auto px-6 pt-20 pb-24 text-center flex flex-col items-center">
-        <div
-          className="relative inline-block"
-          onMouseEnter={() => setHeroHovered(true)}
-          onMouseLeave={() => {
-            setHeroHovered(false);
-            setCursorPos(null);
-          }}
-          onPointerMove={(e) => {
-            const rect = headlineRef.current?.getBoundingClientRect();
-            if (!rect) return;
-            setCursorPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
-          }}
-        >
-          {!(import.meta.env.DEV && showDebug) && (
-            <ThreeFlowers
-              points={sampling?.points ?? []}
-              hovered={heroHovered}
-              width={sampling?.width ?? 0}
-              height={sampling?.height ?? 0}
-            />
-          )}
-          {import.meta.env.DEV && showDebug && (
-            <SamplingDebugOverlay
-              sampling={sampling}
-              cursor={cursorPos}
-              layers={debugLayers}
-            />
-          )}
+      <section className="w-full pt-12 sm:pt-20 pb-16 sm:pb-24 text-center flex flex-col items-center overflow-x-clip">
+        <div className="w-full max-w-3xl px-5 sm:px-6 flex flex-col items-center">
+          <div className="relative inline-block cursor-default animate-hero-fade-up">
+            <BotanicalHeadlineEffect sampling={sampling} headlineRef={headlineRef} />
 
-          <h1
-            ref={headlineRef}
-            className="relative z-10 font-display text-5xl sm:text-6xl lg:text-[4.5rem] leading-[1.03] tracking-tight text-[#1A1C19]"
-          >
-            Forever Begins with an{" "}
-            <span className="italic text-[#5A6B58]">Invitation</span>
-          </h1>
-        </div>
+            <h1
+              ref={headlineRef}
+              className="relative z-10 font-display text-4xl sm:text-6xl lg:text-[4.5rem] leading-[1.03] tracking-tight text-[#1A1C19]"
+            >
+              Forever Begins with an{" "}
+              <span className="italic text-[#5A6B58]">Invitation</span>
+            </h1>
+          </div>
 
-        {import.meta.env.DEV && (
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-[11px]">
+          <p className="mt-5 text-sm sm:text-base leading-relaxed text-[#575C53] max-w-2xl animate-hero-fade-up [animation-delay:140ms]">
+            Your personalised wedding website, just 2 minutes away
+          </p>
+
+          <div className="mt-9 flex flex-col items-center gap-3 animate-hero-fade-up [animation-delay:260ms]">
             <button
               type="button"
-              onClick={() => setShowDebug((v) => !v)}
-              className="px-2.5 py-1 rounded-full border border-[#D8D3C8] bg-[#F3F3EC] text-[#1A1C19] hover:border-[#2C3E2D] cursor-pointer"
+              onClick={() =>
+                document.getElementById("invitation-edit")?.scrollIntoView({ behavior: "smooth" })
+              }
+              aria-label="Scroll to templates"
+              className="h-14 w-14 rounded-full bg-[#2C3E2D] text-[#FAF8F3] shadow-lg flex items-center justify-center hover:bg-[#213022] hover:scale-105 transition-all cursor-pointer"
             >
-              {showDebug ? "Hide Sampling Debug" : "Show Sampling Debug"}
+              <ArrowDown className="h-5 w-5" />
             </button>
-            {showDebug &&
-              (["mask", "contours", "anchors", "normals", "tangents"] as const).map((key) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() =>
-                    setDebugLayers((prev) => ({ ...prev, [key]: !prev[key] }))
-                  }
-                  className={`px-2.5 py-1 rounded-full border capitalize transition-colors cursor-pointer ${
-                    debugLayers[key]
-                      ? "bg-[#2C3E2D] text-[#FAF8F3] border-[#2C3E2D]"
-                      : "bg-[#FAF8F3] text-[#6B7066] border-[#DFDDD2]"
-                  }`}
-                >
-                  {key}
-                </button>
-              ))}
           </div>
-        )}
-
-        <p className="mt-5 text-sm sm:text-base leading-relaxed text-[#575C53] max-w-2xl">
-          Your personalised wedding website, just 2 minutes away
-        </p>
-
-        <div className="mt-9 flex flex-col items-center gap-3">
-          <button
-            type="button"
-            onClick={() =>
-              document.getElementById("invitation-edit")?.scrollIntoView({ behavior: "smooth" })
-            }
-            aria-label="Scroll to templates"
-            className="h-14 w-14 rounded-full bg-[#2C3E2D] text-[#FAF8F3] shadow-lg flex items-center justify-center hover:bg-[#213022] hover:scale-105 transition-all cursor-pointer"
-          >
-            <ArrowDown className="h-5 w-5" />
-          </button>
         </div>
 
-        {/* Centered iPhone Mockup below text */}
-        {TEMPLATES[0] && (
-          <Link
-            to="/templates/$templateId"
-            params={{ templateId: TEMPLATES[0].id }}
-            className="mt-14 relative w-64 sm:w-72 aspect-[9/19] rounded-[2.75rem] border-[8px] border-[#1A1C19] bg-[#1A1C19] shadow-2xl overflow-hidden hover:scale-[1.02] transition-transform"
-          >
-            <div className="absolute top-2.5 left-1/2 -translate-x-1/2 z-20 h-5 w-20 rounded-full bg-[#1A1C19]" />
-            <img
-              src={TEMPLATES[0].thumbnail}
-              alt={TEMPLATES[0].name}
-              className="h-full w-full object-cover"
-            />
-          </Link>
-        )}
+        {/* 5-Column Staggered iPhone Showcase */}
+        {TEMPLATES[0] && <IPhoneShowcase templateName={TEMPLATES[0].name} />}
       </section>
 
       {/* The Invitation Edit */}

@@ -49,7 +49,7 @@ function createRng(seed: number) {
  */
 export function sampleGlyphContours(
   el: HTMLElement,
-  seed = BOTANICAL_CONFIG.seed
+  seed: number = BOTANICAL_CONFIG.seed
 ): GlyphSamplingResult {
   const rect = el.getBoundingClientRect();
   const width = Math.max(1, Math.round(rect.width));

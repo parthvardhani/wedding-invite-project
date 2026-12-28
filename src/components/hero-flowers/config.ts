@@ -36,3 +36,26 @@ export const BOTANICAL_CONFIG = {
   /** Seed for deterministic placement */
   seed: 20261228,
 } as const;
+
+/** Production hero values drawn from the visually reviewed Phase 2E lab. */
+export const HERO_BOTANICAL_CONFIG = {
+  /** Internal rollout switch. There is no public control. */
+  enabled: true,
+  flowerSizeRatio: 0.54,
+  stemLengthRatio: 0.48,
+  stemThicknessRatio: 0.0065,
+  flowerClearanceRatio: 0.04,
+  stemCurvature: 1.45,
+  flowerTilt: 1.05,
+  minSpacingRatio: 0.14,
+  minTipSpacingRatio: 0.30,
+  cursorEnterRadiusRatio: 0.85,
+  cursorExitRadiusRatio: 1.15,
+  maxGrowingClusters: 10,
+  maxAnimatingClusters: 20,
+  maxAnchorClusters: 68,
+  animationCapMs: 1450,
+  lingerMs: 120,
+  staggerMaxMs: 45,
+  seed: BOTANICAL_CONFIG.seed,
+} as const;
