@@ -119,7 +119,7 @@ export function IPhoneShowcase({ templateName }: IPhoneShowcaseProps) {
       {/* Column 1 (Outer Left) */}
       <div
         ref={setColRef(0)}
-        className="contents lg:flex lg:flex-col lg:gap-5 lg:will-change-transform"
+        className="contents lg:flex lg:flex-col lg:gap-5 lg:-mt-10 lg:will-change-transform"
       >
         <IPhoneFrame innerRef={setScreenRef(0)} entranceDelayMs={COLUMN_ENTRANCE_DELAY_MS[0]}>
           <img
@@ -141,7 +141,7 @@ export function IPhoneShowcase({ templateName }: IPhoneShowcaseProps) {
       {/* Column 2 (Inner Left - staggered down) */}
       <div
         ref={setColRef(1)}
-        className="contents lg:flex lg:flex-col lg:gap-5 lg:mt-16 lg:will-change-transform"
+        className="contents lg:flex lg:flex-col lg:gap-5 lg:mt-8 lg:will-change-transform"
       >
         <IPhoneFrame innerRef={setScreenRef(2)} entranceDelayMs={COLUMN_ENTRANCE_DELAY_MS[1]}>
           <img
@@ -187,7 +187,7 @@ export function IPhoneShowcase({ templateName }: IPhoneShowcaseProps) {
       {/* Column 4 (Inner Right - staggered down) */}
       <div
         ref={setColRef(3)}
-        className="contents lg:flex lg:flex-col lg:gap-5 lg:mt-16 lg:will-change-transform"
+        className="contents lg:flex lg:flex-col lg:gap-5 lg:mt-8 lg:will-change-transform"
       >
         <IPhoneFrame innerRef={setScreenRef(6)} entranceDelayMs={COLUMN_ENTRANCE_DELAY_MS[3]}>
           <img
@@ -209,7 +209,7 @@ export function IPhoneShowcase({ templateName }: IPhoneShowcaseProps) {
       {/* Column 5 (Outer Right) */}
       <div
         ref={setColRef(4)}
-        className="contents lg:flex lg:flex-col lg:gap-5 lg:will-change-transform"
+        className="contents lg:flex lg:flex-col lg:gap-5 lg:-mt-10 lg:will-change-transform"
       >
         <IPhoneFrame innerRef={setScreenRef(8)} entranceDelayMs={COLUMN_ENTRANCE_DELAY_MS[4]}>
           <img
