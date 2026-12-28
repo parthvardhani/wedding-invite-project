@@ -1,0 +1,11 @@
+# Flower effect — technical handoff
+
+Reported import chain: flower-lab.tsx → WildflowerGardenLab.tsx → TypographyCompositionLab.tsx → WildflowerCluster.ts → WildflowerMesh.ts, species.ts and sharedRenderer.ts. Verify actual paths/imports. Phase 1 sampleGlyphContours supplies glyph anchors and outward normals; preserve it. Earlier sampleTextPoints is not a substitute for contour sampling.
+
+Phase 2C: tapered cubic Bézier tube stems, curved branches, species-specific petals, shared renderer, viewport pausing. Phase 2D: centre attachment/orientation fixes, complete tube segment draw ranges, flower heads follow growing tips, colour-space conversion once, lower-resolution typography geometry, anchor filtering and debug overlays. Phase 2E: obovate cosmos profile, golden-angle pollen distribution, seeded stem/leaf/branch variation, focal groups, cursor hysteresis and separate growing/retracting states. All are agent-reported; inspect source.
+
+Species: cosmos primary, chamomile secondary, forget-me-not tiny accent, buttercup accent, bud and leaf. Cosmos still has overlapping petals and flat-looking centre in reviewed screenshots; acceptable at small sizes for integration, not a reason for another geometry redesign. Preserve other species.
+
+Starting production configuration: flowerSizeRatio 0.40; stemLengthRatio 0.44; stemThicknessRatio 0.007; flowerTilt 1.05 radians (verify semantics); minSpacingRatio 0.60; 4 growing clusters maximum; 1x speed. Lab density presets 4/8/13; production cursor mode only. Reported hysteresis enter 0.65x and exit 0.88x font size; verify and reuse. Bound total retracting plus growing instances, retain continuity on re-entry. Preserve seeded choices across hover cycles.
+
+Lab screenshot shows Phase 2E runtime badge and matching slider values. Isolated benchmark screenshot: 10 clusters / 15 heads, 60 FPS, 16.7 ms rAF interval, 1.02 ms CPU submit, 237 draw calls, 143500 triangles. These are screenshot readings, not production or GPU timings. Previous agent reported successful npm run build, but browser automation unavailable (Chrome DevToolsActivePort absent). Do not infer cache root cause solely from HTML or badge. Verify runtime directly if discrepancy recurs.

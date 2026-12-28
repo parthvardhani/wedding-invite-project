@@ -59,8 +59,8 @@ function TemplatePreviewPage() {
     <div>
       <div className="sticky top-0 z-50 bg-background/95 backdrop-blur border-b border-border">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-          <Link to="/templates" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary">
-            <ArrowLeft className="h-4 w-4" /> Templates
+          <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary">
+            <ArrowLeft className="h-4 w-4" /> Back
           </Link>
           <p className="font-display text-lg sm:text-xl text-primary truncate">{t.name}</p>
           <Button onClick={useThis} disabled={loading} size="sm">
@@ -68,7 +68,17 @@ function TemplatePreviewPage() {
           </Button>
         </div>
       </div>
-      <Template data={sampleInviteData} />
+      <div className="min-h-[calc(100vh-53px)] sm:bg-[#2A2322] sm:relative sm:flex sm:items-center sm:justify-center sm:py-6 sm:px-4 overflow-hidden">
+        <div
+          className="hidden sm:block absolute inset-0 bg-cover bg-center opacity-35 blur-3xl scale-110 pointer-events-none"
+          style={{ backgroundImage: `url(${t.thumbnail})` }}
+        />
+        <div className="hidden sm:block absolute inset-0 bg-black/40 pointer-events-none" />
+
+        <div className="relative z-10 w-full sm:w-[390px] sm:h-[calc(100vh-6.5rem)] sm:max-h-[844px] sm:rounded-[2.5rem] sm:border-[6px] sm:border-[#1E1A19] sm:shadow-2xl sm:overflow-y-auto sm:overflow-x-hidden sm:transform-gpu bg-background">
+          <Template data={sampleInviteData} />
+        </div>
+      </div>
     </div>
   );
 }

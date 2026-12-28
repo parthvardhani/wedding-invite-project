@@ -9,21 +9,37 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as TemplateRouteImport } from './routes/template'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as FlowerLabRouteImport } from './routes/flower-lab'
+import { Route as TemplateRouteImport } from './routes/template'
+import { Route as EditTokenRouteImport } from './routes/edit.$token'
+import { Route as ISlugRouteImport } from './routes/i.$slug'
 import { Route as TemplatesIndexRouteImport } from './routes/templates.index'
 import { Route as TemplatesTemplateIdRouteImport } from './routes/templates.$templateId'
-import { Route as ISlugRouteImport } from './routes/i.$slug'
-import { Route as EditTokenRouteImport } from './routes/edit.$token'
 
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FlowerLabRoute = FlowerLabRouteImport.update({
+  id: '/flower-lab',
+  path: '/flower-lab',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TemplateRoute = TemplateRouteImport.update({
   id: '/template',
   path: '/template',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const EditTokenRoute = EditTokenRouteImport.update({
+  id: '/edit/$token',
+  path: '/edit/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ISlugRoute = ISlugRouteImport.update({
+  id: '/i/$slug',
+  path: '/i/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TemplatesIndexRoute = TemplatesIndexRouteImport.update({
@@ -36,19 +52,10 @@ const TemplatesTemplateIdRoute = TemplatesTemplateIdRouteImport.update({
   path: '/templates/$templateId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ISlugRoute = ISlugRouteImport.update({
-  id: '/i/$slug',
-  path: '/i/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EditTokenRoute = EditTokenRouteImport.update({
-  id: '/edit/$token',
-  path: '/edit/$token',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/flower-lab': typeof FlowerLabRoute
   '/template': typeof TemplateRoute
   '/edit/$token': typeof EditTokenRoute
   '/i/$slug': typeof ISlugRoute
@@ -57,6 +64,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/flower-lab': typeof FlowerLabRoute
   '/template': typeof TemplateRoute
   '/edit/$token': typeof EditTokenRoute
   '/i/$slug': typeof ISlugRoute
@@ -66,6 +74,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/flower-lab': typeof FlowerLabRoute
   '/template': typeof TemplateRoute
   '/edit/$token': typeof EditTokenRoute
   '/i/$slug': typeof ISlugRoute
@@ -76,6 +85,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/flower-lab'
     | '/template'
     | '/edit/$token'
     | '/i/$slug'
@@ -84,6 +94,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/flower-lab'
     | '/template'
     | '/edit/$token'
     | '/i/$slug'
@@ -92,6 +103,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/flower-lab'
     | '/template'
     | '/edit/$token'
     | '/i/$slug'
@@ -101,6 +113,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  FlowerLabRoute: typeof FlowerLabRoute
   TemplateRoute: typeof TemplateRoute
   EditTokenRoute: typeof EditTokenRoute
   ISlugRoute: typeof ISlugRoute
@@ -110,6 +123,20 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/flower-lab': {
+      id: '/flower-lab'
+      path: '/flower-lab'
+      fullPath: '/flower-lab'
+      preLoaderRoute: typeof FlowerLabRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/template': {
       id: '/template'
       path: '/template'
@@ -117,11 +144,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TemplateRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/edit/$token': {
+      id: '/edit/$token'
+      path: '/edit/$token'
+      fullPath: '/edit/$token'
+      preLoaderRoute: typeof EditTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/i/$slug': {
+      id: '/i/$slug'
+      path: '/i/$slug'
+      fullPath: '/i/$slug'
+      preLoaderRoute: typeof ISlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/templates/': {
@@ -138,25 +172,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TemplatesTemplateIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/i/$slug': {
-      id: '/i/$slug'
-      path: '/i/$slug'
-      fullPath: '/i/$slug'
-      preLoaderRoute: typeof ISlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/edit/$token': {
-      id: '/edit/$token'
-      path: '/edit/$token'
-      fullPath: '/edit/$token'
-      preLoaderRoute: typeof EditTokenRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  FlowerLabRoute: FlowerLabRoute,
   TemplateRoute: TemplateRoute,
   EditTokenRoute: EditTokenRoute,
   ISlugRoute: ISlugRoute,

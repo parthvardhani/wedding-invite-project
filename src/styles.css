@@ -31,8 +31,8 @@
   --color-gold: var(--gold);
   --color-maroon: var(--maroon);
   --color-ivory: var(--ivory);
-  --font-display: "Cormorant Garamond", "Cormorant", Georgia, serif;
-  --font-body: "Inter", system-ui, sans-serif;
+  --font-display: "Libre Baskerville", Georgia, serif;
+  --font-body: "Geist Mono", monospace;
 }
 
 :root {

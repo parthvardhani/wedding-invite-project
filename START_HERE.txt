@@ -1,0 +1,1 @@
+Copy AGENTS.md and docs/ into the repository root. If any target exists, merge rather than overwrite. Open Codex in the same workspace. First send the onboarding prompt from the chat; authorize Phase 3A only after reviewing its audit. These files are a handoff, not executable application changes.
