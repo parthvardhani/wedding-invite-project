@@ -1,0 +1,486 @@
+.tg {
+  --ivory: #fcf2e9;
+  --gold: #c09354;
+  background: var(--ivory);
+  color: #77512b;
+  text-align: center;
+  min-height: calc(100svh - var(--tg-bar, 0px));
+  overflow: clip;
+  container-type: inline-size;
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
+.tg.tg-closed {
+  background: #f7f0e2;
+  transition: background 0.6s;
+}
+.tg-wrap {
+  width: min(100cqw, 460px, calc((100svh - var(--tg-bar, 0px)) * 0.52));
+  container-type: inline-size;
+  margin: auto;
+}
+.tg-stage {
+  aspect-ratio: 9/16;
+  position: relative;
+  width: 100%;
+  font-size: 4.35cqw;
+  line-height: 1.15;
+}
+.tg :is(h1, h2, h3, strong, .tg-scene button) {
+  font-family: Allura, "Snell Roundhand", "Apple Chancery", cursive;
+  font-weight: 400;
+  line-height: 1.05;
+  color: #885623;
+}
+.tg h2 {
+  font-size: 8.3cqw;
+  margin: 2cqw 0;
+}
+.tg h3 {
+  font-size: 14cqw;
+  overflow-wrap: anywhere;
+  margin: 3cqw 0;
+}
+.tg button:enabled {
+  cursor: pointer;
+}
+.tg-scene,
+.tg-cover,
+.tg-scene img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tg-scene img {
+  filter: saturate(0.92);
+  mask-image: linear-gradient(black 86%, transparent 99%);
+}
+.tg-scene > div {
+  position: absolute;
+  top: 19%;
+  width: 73%;
+  left: 13.5%;
+}
+.tg-scene h2 {
+  font-size: 7.6cqw;
+  margin: 1cqw 0;
+}
+.tg-scene h1 {
+  margin-top: 3cqw;
+  line-height: 1;
+}
+.tg-scene em {
+  display: block;
+  font-size: 7cqw;
+}
+.tg-scene button {
+  position: absolute;
+  bottom: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 44%;
+  height: 11%;
+  font-size: 6cqw;
+  color: transparent;
+  text-shadow: none;
+}
+.tg-scene svg {
+  margin: auto;
+  width: 5cqw;
+}
+.tg-cover {
+  overflow: hidden;
+  background: transparent;
+  appearance: none;
+  border: none;
+  border-radius: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.tg-cover:focus {
+  outline: none;
+}
+.tg-cover:focus-visible {
+  outline: 2px solid #ab8041;
+  outline-offset: 4px;
+}
+
+.tg-envelope,
+.tg-envelope img,
+.tg-hinge,
+.tg-leaf,
+.tg-warm {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.tg-envelope {
+  aspect-ratio: 738/1130;
+  height: 153.1165cqw;
+  margin: auto;
+  perspective: 190cqw;
+  isolation: isolate;
+}
+.tg-warm {
+  background: radial-gradient(ellipse at 50% 51%, #f6cf88, transparent 68%);
+}
+.tg-hinge {
+  backface-visibility: hidden;
+}
+.tg-leaf {
+  filter: drop-shadow(0 1cqw 1.1cqw #512e1052);
+}
+.tg-panel-seal {
+  filter: drop-shadow(0.4cqw 1.7cqw 1.25cqw #48220680);
+}
+.tg-inspect {
+  position: fixed;
+  bottom: 12px;
+  left: 12px;
+  z-index: 10;
+  max-width: 225px;
+  background: #34251ee6;
+  color: white;
+  padding: 9px;
+  border-radius: 9px;
+  font: 12px system-ui;
+}
+.tg-inspect input {
+  width: 100%;
+}
+.tg-inspect button {
+  margin: 2px;
+  padding: 5px;
+  background: #ffffff20;
+  border-radius: 4px;
+}
+.tg-inspect summary {
+  cursor: pointer;
+}
+.tg-music {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  border-radius: 50%;
+  background: #c99d50;
+  padding: 10px;
+  color: white;
+  z-index: 5;
+}
+.tg-music svg {
+  width: 18px;
+  height: 18px;
+  fill: white;
+}
+.tg-wrap > section,
+.tg footer {
+  position: relative;
+  margin: 20cqw auto;
+  font-size: 5cqw;
+  line-height: 1.16;
+  width: 82%;
+  overflow-wrap: anywhere;
+}
+.tg .tg-date {
+  width: 98%;
+  margin-top: 9cqw;
+  scroll-margin-top: 80px;
+}
+.tg-date > div,
+.tg-clock,
+.tg-swatches {
+  display: flex;
+  gap: 4%;
+  justify-content: center;
+  margin: 5cqw auto;
+}
+.tg-date button {
+  width: 30%;
+  font-size: 3cqw;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.tg-date span {
+  display: grid;
+  place-items: center;
+  position: relative;
+  aspect-ratio: 6/7;
+  letter-spacing: 0;
+  font-size: 6cqw;
+  text-transform: none;
+  margin-bottom: 2cqw;
+  border-radius: 2cqw;
+  box-shadow: 0 2cqw 6cqw #a56b2526;
+  overflow: hidden;
+  background: #fffaf0;
+}
+.tg canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+.tg-art {
+  display: block;
+  aspect-ratio: 1;
+  background: url(/grace/details.jpg) 0 0/200% 200%;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.tg .tg-invite {
+  width: 89%;
+  padding: 34cqw 10cqw 15cqw;
+  margin-top: 0;
+  border-inline: 4px double #d9ae73;
+}
+.tg-invite small {
+  display: block;
+  text-transform: uppercase;
+  font-size: 3.6cqw;
+}
+.tg-invite h2 {
+  font-size: 6.4cqw;
+  margin: 5cqw 0;
+}
+.tg [lang="hi"],
+.tg [lang="ar"] {
+  font:
+    7.2cqw/1.6 "Noto Serif Devanagari",
+    "Kohinoor Devanagari",
+    "Geeza Pro",
+    Georgia,
+    serif;
+  color: #a77436;
+  margin-bottom: 3cqw;
+}
+.tg .tg-arch {
+  position: absolute;
+  top: -12cqw;
+  left: -16%;
+  width: 132%;
+  background-position: 100% 100%;
+  clip-path: inset(0 0 60% 0);
+}
+.tg-invite:before {
+  content: "";
+  position: absolute;
+  inset: -14cqw -5px auto;
+  height: 50cqw;
+  background: var(--ivory);
+}
+.tg-invite [lang] {
+  position: relative;
+}
+.tg-left,
+.tg-right {
+  position: absolute;
+  width: 40%;
+  bottom: -4%;
+  left: -9%;
+}
+.tg-right {
+  left: auto;
+  right: -9%;
+  transform: scaleX(-1);
+}
+.tg-divider {
+  margin: 4cqw auto;
+  width: 38%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(90deg, transparent, #d7aa6b, transparent) center/100% 1px no-repeat;
+  color: #bf8e4b;
+}
+.tg-divider:after {
+  content: "· ✧ ❧ ✧ ·";
+  font-size: 4cqw;
+}
+.tg-line {
+  background: linear-gradient(#d4ad79, #d4ad79) center/1px 100% no-repeat;
+}
+.tg-step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 39cqw;
+  position: relative;
+}
+.tg-step:after {
+  position: absolute;
+  content: "◇";
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ivory);
+  color: #b88338;
+}
+.tg-step:nth-child(even) {
+  flex-direction: row-reverse;
+}
+.tg-step > div {
+  width: 44%;
+}
+.tg-step h2 {
+  font-size: 6cqw;
+}
+.tg-step svg {
+  padding: 4cqw;
+  border: 3px double #d5ac72;
+  border-radius: 50% 50% 6% 6%;
+  width: 24cqw;
+  height: 28cqw;
+  margin: auto;
+  color: #c08b41;
+}
+.tg-clock {
+  font-size: 9cqw;
+  color: #ab712e;
+  font-variant-numeric: tabular-nums;
+}
+.tg-clock div {
+  flex: 1;
+}
+.tg-clock small {
+  display: block;
+  font-size: 4cqw;
+}
+.tg-location p {
+  text-transform: uppercase;
+  margin-bottom: 2cqw;
+}
+.tg-hotel {
+  background-position: 0 100%;
+  width: 118%;
+  margin: 4cqw -9%;
+}
+.tg-photo {
+  width: 84%;
+  margin: auto;
+  border-radius: 50% 50% 0 0;
+}
+.tg-location iframe {
+  width: 95%;
+  aspect-ratio: 1;
+  border-radius: 4cqw;
+  border: 1px solid var(--gold);
+  margin: 6cqw auto 3cqw;
+}
+.tg-dress {
+  width: 75%;
+  background-position: 100% 0;
+  margin: 4cqw auto;
+}
+.tg-swatches {
+  gap: 1cqw;
+}
+.tg-swatches i {
+  width: 12cqw;
+  aspect-ratio: 1;
+  border: 1px solid #97662e80;
+  border-radius: 50%;
+}
+.tg .tg-gifts {
+  background: #f7eada;
+  border: 4px double #d7b27e;
+  padding: 14cqw 9cqw;
+  border-radius: 5cqw;
+  margin: 32cqw auto;
+  width: 86%;
+}
+.tg-gifts .tg-left {
+  top: -9%;
+  transform: scaleY(-1);
+  width: 54%;
+}
+.tg-gifts .tg-right {
+  bottom: -11%;
+  width: 54%;
+}
+.tg-rsvp label {
+  display: block;
+  margin: 6cqw auto 3cqw;
+}
+.tg-rsvp textarea {
+  margin-top: 2cqw;
+  padding: 3cqw;
+  border: 1px solid #cfaa76;
+  border-radius: 2cqw;
+  width: 100%;
+  background: #fff9f2;
+  font-size: max(16px, 4.5cqw);
+}
+.tg-rsvp button {
+  color: white;
+  background: linear-gradient(100deg, #925d23, #d79f52);
+  border-radius: 99px;
+  padding: 3cqw 14cqw;
+  cursor: not-allowed;
+  opacity: 0.72;
+}
+.tg footer {
+  margin-bottom: 0;
+  padding-bottom: 24cqw;
+}
+.tg footer h2 {
+  margin-bottom: 9cqw;
+}
+.tg footer i {
+  bottom: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tg-visible.tg-step {
+    animation: tg-enter 0.85s both;
+  }
+  .tg-visible.tg-swatches i {
+    animation: tg-enter 0.65s backwards;
+  }
+  @keyframes tg-enter {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+}
+@media (max-aspect-ratio: 3/4) {
+  .tg-wrap {
+    width: min(100cqw, 460px);
+  }
+}
+
+.tg-invite [lang="hi"],
+.tg-invite [lang="ar"] {
+  font-size: 5.3cqw;
+}
+.tg-invite .tg-left,
+.tg-invite .tg-right {
+  width: 32%;
+  bottom: -6%;
+}
+.tg-invite {
+  scroll-margin-top: 140px;
+}
+.tg .tg-wrap {
+  width: min(100cqw, 460px, max(330px, calc((100svh - var(--tg-bar, 0px)) * 0.52)));
+}
+@media (max-aspect-ratio: 3/4) {
+  .tg .tg-wrap {
+    width: min(100cqw, 460px);
+  }
+}
+
+.tg-leaf > img {
+  filter: saturate(0.66) contrast(1.05) brightness(0.91);
+}
+.tg-glints {
+  position: absolute;
+  inset: 0;
+  opacity: 1;
+  filter: drop-shadow(0 0 0.24cqw #ffe294);
+}
+.tg-glints img {
+  filter: brightness(1.26) contrast(1.14) saturate(1.15);
+}

@@ -83,7 +83,7 @@ export function IPhoneShowcase({ templateName }: IPhoneShowcaseProps) {
       screenRefs.current.forEach((screenEl, idx) => {
         if (!screenEl) return;
         const direction = idx % 2 === 0 ? 1 : -1;
-        const innerOffset = progress * 28 * direction;
+        const innerOffset = progress * 22 * direction;
         screenEl.style.transform = `translate3d(0, ${innerOffset.toFixed(2)}px, 0) scale(1.1)`;
       });
     };
@@ -114,7 +114,7 @@ export function IPhoneShowcase({ templateName }: IPhoneShowcaseProps) {
   return (
     <div
       ref={containerRef}
-      className="mt-8 lg:-mt-8 w-full min-w-0 max-w-full px-5 pb-4 lg:px-6 lg:pb-0 flex flex-nowrap overflow-x-auto snap-x snap-mandatory gap-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid lg:grid-cols-5 lg:gap-5 lg:overflow-visible items-start"
+      className="mt-8 lg:-mt-8 w-full min-w-0 max-w-full px-5 pt-2 pb-10 lg:px-6 lg:pt-0 lg:pb-0 flex flex-nowrap overflow-x-auto overflow-y-hidden snap-x snap-mandatory gap-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid lg:grid-cols-5 lg:gap-5 lg:overflow-visible items-start"
     >
       {/* Column 1 (Outer Left) */}
       <div

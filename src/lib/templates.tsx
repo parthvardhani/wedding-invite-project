@@ -1,3 +1,4 @@
+import { TimelessGrace } from "@/components/templates/grace/TimelessGrace";
 import type { ComponentType } from "react";
 import type { InviteData } from "@/lib/invite-types";
 import { RoyalMarigoldTemplate } from "@/components/RoyalMarigoldTemplate";
@@ -20,17 +21,32 @@ export interface TemplateMeta {
   component: ComponentType<{ data: InviteData }>;
 }
 
-export const TEMPLATES: TemplateMeta[] = [
+const HIDDEN_TEMPLATES: TemplateMeta[] = [
   {
     id: "royal-cinematic",
     name: "Nitin & Rita — Royal Cinematic",
     tagline: "Ultra-luxury cinematic experience with music & RSVP",
-    description: "Ultra-luxury cinematic design — deep maroon, metallic gold mandalas, background music player, live countdown, and interactive RSVP.",
+    description:
+      "Ultra-luxury cinematic design — deep maroon, metallic gold mandalas, background music player, live countdown, and interactive RSVP.",
     thumbnail: cinematicThumb,
     component: RoyalCinematicTemplate,
   },
 ];
 
+export const TEMPLATES: TemplateMeta[] = [
+  {
+    id: "timeless-grace",
+    name: "Timeless Grace",
+    tagline: "A floral ivory and gold Hindu wedding invitation",
+    description:
+      "Open an embossed envelope, scratch to reveal the date and explore the wedding timeline.",
+    thumbnail: "/grace/scene.jpg",
+    component: TimelessGrace,
+  },
+];
+
+const ALL_TEMPLATES: TemplateMeta[] = [...TEMPLATES, ...HIDDEN_TEMPLATES];
+
 export function getTemplate(id: string | undefined): TemplateMeta {
-  return TEMPLATES.find((t) => t.id === id) ?? TEMPLATES[0];
+  return ALL_TEMPLATES.find((t) => t.id === id) ?? TEMPLATES[0];
 }

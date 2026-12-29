@@ -1,11 +1,9 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { TEMPLATES } from "@/lib/templates";
-import { createInvite } from "@/lib/invites.functions";
 import { sampleGlyphContours, type GlyphSamplingResult } from "@/lib/sample-text-points";
 import { BotanicalHeadlineEffect } from "@/components/hero-flowers/BotanicalHeadlineEffect";
 import { IPhoneShowcase } from "@/components/landing/IPhoneShowcase";
-import { toast } from "sonner";
 import {
   ArrowDown,
   ArrowRight,
@@ -110,11 +108,18 @@ const OCCASIONS = [
   },
 ] as const;
 
+const SIGNATURE_CARDS = [
+  ...TEMPLATES,
+  {
+    id: "blooming-lotus",
+    name: "Blooming Lotus",
+    thumbnail: "/blooming-lotus/preview.webp",
+  },
+];
+
 const CARD_BACKGROUNDS = ["bg-[#E3E1D8]", "bg-[#E5DFD7]", "bg-[#DCE2D7]"];
 
 function Landing() {
-  const navigate = useNavigate();
-  const [loadingId, setLoadingId] = useState<string | null>(null);
   const [selectedOccasionId, setSelectedOccasionId] = useState<string>(OCCASIONS[0].id);
   const [sampling, setSampling] = useState<GlyphSamplingResult | null>(null);
   const headlineRef = useRef<HTMLHeadingElement>(null);
@@ -157,18 +162,6 @@ function Landing() {
 
   const selectedIndex = OCCASIONS.findIndex((o) => o.id === selectedOccasionId);
   const selectedOccasion = OCCASIONS[selectedIndex] ?? OCCASIONS[0];
-
-  const handleCustomize = async (templateId: string) => {
-    setLoadingId(templateId);
-    try {
-      const { editToken } = await createInvite({ data: { templateId } });
-      navigate({ to: "/edit/$token", params: { token: editToken } });
-    } catch (e) {
-      console.error(e);
-      toast.error("Couldn't create invite. Try again.");
-      setLoadingId(null);
-    }
-  };
 
   return (
     <div className="min-h-screen bg-[#FAF8F3] text-[#1A1C19] overflow-x-clip">
@@ -218,55 +211,51 @@ function Landing() {
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-7">
-          {TEMPLATES.map((t, idx) => {
+          {SIGNATURE_CARDS.map((t, idx) => {
             const bgClass = CARD_BACKGROUNDS[idx % CARD_BACKGROUNDS.length];
-            const num = String(idx + 1).padStart(2, "0");
+            const previewOnly = t.id === "blooming-lotus";
+            const preview = previewOnly
+              ? { to: "/blooming-lotus" as const }
+              : { to: "/templates/$templateId" as const, params: { templateId: t.id } };
             const tiltClass = idx % 2 === 0 ? "-rotate-2" : "rotate-2";
 
             return (
-              <article key={t.id} className="group flex flex-col">
-                <div
-                  className={`relative aspect-[4/5] rounded-sm overflow-hidden ${bgClass} p-6 flex items-center justify-center transition-colors`}
-                >
-                  <div className="pointer-events-none absolute -right-20 -bottom-20 h-72 w-72 rounded-full border border-white/40" />
-
-                  <Link
-                    to="/templates/$templateId"
-                    params={{ templateId: t.id }}
-                    className={`relative z-10 mx-auto w-[66%] aspect-[9/16] rounded-[1.6rem] border-[5px] border-white bg-white shadow-xl overflow-hidden transition-transform duration-500 ${tiltClass} group-hover:rotate-0 group-hover:scale-[1.03]`}
+              <article key={t.id}>
+                <Link {...preview} className="group flex flex-col">
+                  <div
+                    className={`relative aspect-[4/5] rounded-sm overflow-hidden ${bgClass} p-6 flex items-center justify-center transition-colors`}
                   >
-                    <img
-                      src={t.thumbnail}
-                      alt={t.name}
-                      loading="lazy"
-                      className="h-full w-full object-cover"
-                    />
-                  </Link>
-                </div>
+                    <div className="pointer-events-none absolute -right-20 -bottom-20 h-72 w-72 rounded-full border border-white/40" />
 
-                <div className="pt-4 pb-2 flex items-center justify-between gap-3">
-                  <h2 className="font-display text-2xl text-[#1A1C19]">{t.name}</h2>
-                  <Link
-                    to="/templates/$templateId"
-                    params={{ templateId: t.id }}
-                    aria-label={`Preview ${t.name}`}
-                    className="h-9 w-9 shrink-0 rounded-full border border-[#D8D3C8] flex items-center justify-center text-[#1A1C19] hover:bg-[#2C3E2D] hover:text-white hover:border-[#2C3E2D] transition-colors"
-                  >
-                    <ArrowUpRight className="h-4 w-4" />
-                  </Link>
-                </div>
+                    <div
+                      className={`relative z-10 mx-auto w-[66%] aspect-[9/16] rounded-[1.6rem] border-[5px] border-white bg-white shadow-xl overflow-hidden transition-transform duration-500 ${tiltClass} group-hover:rotate-0 group-hover:scale-[1.03]`}
+                    >
+                      <img
+                        src={t.thumbnail}
+                        alt={t.name}
+                        loading="lazy"
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  </div>
 
-                <div className="mt-2 pt-3 border-t border-[#E8E4DA]">
-                  <button
-                    type="button"
-                    onClick={() => handleCustomize(t.id)}
-                    disabled={loadingId === t.id}
-                    className="inline-flex items-center gap-2 text-xs font-medium text-[#2C3E2D] hover:text-[#1A1C19] disabled:opacity-50 cursor-pointer"
-                  >
-                    {loadingId === t.id ? "Creating invite…" : "Customize this template"}
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
-                </div>
+                  <div className="pt-4 pb-2 flex items-center justify-between gap-3">
+                    <h2 className="font-display text-2xl text-[#1A1C19]">{t.name}</h2>
+                    <span
+                      aria-hidden="true"
+                      className="h-9 w-9 shrink-0 rounded-full border border-[#D8D3C8] flex items-center justify-center text-[#1A1C19] group-hover:bg-[#2C3E2D] group-hover:text-white group-hover:border-[#2C3E2D] transition-colors"
+                    >
+                      <ArrowUpRight className="h-4 w-4" />
+                    </span>
+                  </div>
+
+                  <div className="mt-2 pt-3 border-t border-[#E8E4DA]">
+                    <span className="inline-flex items-center gap-2 text-xs font-medium text-[#2C3E2D] group-hover:text-[#1A1C19]">
+                      Preview this template
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </span>
+                  </div>
+                </Link>
               </article>
             );
           })}

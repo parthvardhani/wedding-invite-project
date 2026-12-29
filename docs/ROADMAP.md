@@ -12,3 +12,7 @@
 - Landing page showcase: 5-column staggered 10-iPhone showcase (2 per column) in `src/components/landing/IPhoneShowcase.tsx` integrated into `src/routes/index.tsx`; build and lint pass, awaiting user visual review in browser.
 
 Do not advance phases automatically. Phase 3A still needs the user's visual approval and the remaining cross-device/accessibility checks listed in `HANDOFF.md`. Update status with actual evidence and user decisions.
+
+- Timeless Grace template implemented. Pending visual review on mobile and desktop and local soundtrack integration. RSVP submission intentionally disabled.
+
+- Blooming Lotus isolated preview implemented. Browser visual and interaction validation pending.

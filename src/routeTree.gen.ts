@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BloomingLotusRouteImport } from './routes/blooming-lotus'
 import { Route as FlowerLabRouteImport } from './routes/flower-lab'
 import { Route as TemplateRouteImport } from './routes/template'
 import { Route as EditTokenRouteImport } from './routes/edit.$token'
@@ -20,6 +21,11 @@ import { Route as TemplatesTemplateIdRouteImport } from './routes/templates.$tem
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BloomingLotusRoute = BloomingLotusRouteImport.update({
+  id: '/blooming-lotus',
+  path: '/blooming-lotus',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FlowerLabRoute = FlowerLabRouteImport.update({
@@ -55,6 +61,7 @@ const TemplatesTemplateIdRoute = TemplatesTemplateIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/blooming-lotus': typeof BloomingLotusRoute
   '/flower-lab': typeof FlowerLabRoute
   '/template': typeof TemplateRoute
   '/edit/$token': typeof EditTokenRoute
@@ -64,6 +71,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/blooming-lotus': typeof BloomingLotusRoute
   '/flower-lab': typeof FlowerLabRoute
   '/template': typeof TemplateRoute
   '/edit/$token': typeof EditTokenRoute
@@ -74,6 +82,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/blooming-lotus': typeof BloomingLotusRoute
   '/flower-lab': typeof FlowerLabRoute
   '/template': typeof TemplateRoute
   '/edit/$token': typeof EditTokenRoute
@@ -85,6 +94,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/blooming-lotus'
     | '/flower-lab'
     | '/template'
     | '/edit/$token'
@@ -94,6 +104,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/blooming-lotus'
     | '/flower-lab'
     | '/template'
     | '/edit/$token'
@@ -103,6 +114,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/blooming-lotus'
     | '/flower-lab'
     | '/template'
     | '/edit/$token'
@@ -113,6 +125,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BloomingLotusRoute: typeof BloomingLotusRoute
   FlowerLabRoute: typeof FlowerLabRoute
   TemplateRoute: typeof TemplateRoute
   EditTokenRoute: typeof EditTokenRoute
@@ -128,6 +141,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blooming-lotus': {
+      id: '/blooming-lotus'
+      path: '/blooming-lotus'
+      fullPath: '/blooming-lotus'
+      preLoaderRoute: typeof BloomingLotusRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/flower-lab': {
@@ -177,6 +197,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BloomingLotusRoute: BloomingLotusRoute,
   FlowerLabRoute: FlowerLabRoute,
   TemplateRoute: TemplateRoute,
   EditTokenRoute: EditTokenRoute,
