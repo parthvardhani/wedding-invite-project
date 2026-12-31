@@ -65,3 +65,10 @@ The new template uses the existing InviteData interface. Visit /templates/timele
 Visit /blooming-lotus in development. Tap the seal or expand Motion for replay, pause, scrubbing and the six checkpoints. The isolated route uses the supplied petals and stationary first page. The palace comes from a 276 × 392 crop of the usage sheet. No tap-hand asset was supplied. The template registry and landing page remain unchanged.
 
 Build and scoped lint passed. Software projection checks showed complete closed coverage across the tested phone sizes. Browser inspection remains pending because both local Chrome and WebKit failed to render in the sandbox. Check all six checkpoints, gesture handling, mobile resize and scroll restoration in a browser. The existing TypeScript error in src/router.tsx persists.
+
+
+### Blooming Lotus — Mudra (`mudra.webp`) interaction (latest)
+
+- Added `src/components/blooming-lotus/MudraHands.tsx`, `public/blooming-lotus/mudra.webp`, and `.bl-mudra*` styles in `src/components/blooming-lotus/lotus.css`, wired into `src/components/blooming-lotus/BloomingLotus.tsx`.
+- After the 3s WebGL lotus bloom completes (`open === true`), the split two-palm `mudra.webp` hands enter from outside the left/right edges, articulate ring/little fingers, and fold into Namaste (`0 → 0.5`); tapping the folded hands parts and blurs them (`0.5 → 1`). The `DEV` Motion panel includes a Mudra scrubber (`0..1`) and `Hands Out` / `Namaste` / `Parted` checkpoints.
+- `npm run build`, scoped ESLint (`MudraHands.tsx`, `BloomingLotus.tsx`), and `git diff --check` pass. Live browser inspection in Chrome could not run because `DevToolsActivePort` was not found.

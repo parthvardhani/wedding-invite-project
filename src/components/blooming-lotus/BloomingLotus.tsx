@@ -2,13 +2,15 @@ import { useInvitationMusic } from "../useInvitationMusic";
 import { useEffect, useRef, useState } from "react";
 import type { InviteData } from "@/lib/invite-types";
 import { duration, ease, milestones } from "./motion";
+import { MudraHands } from "./MudraHands";
 import type { createFlower } from "./renderer";
 import "./lotus.css";
 
 const assets = "/blooming-lotus/";
-const loadImage = async (name: string) => {
+const figmaAssets = "/blooming-lotus/figma/";
+const loadImage = async (path: string) => {
   const element = new Image();
-  element.src = assets + name;
+  element.src = path;
   await element.decode();
   return element;
 };
@@ -24,8 +26,15 @@ export function BloomingLotus({ data }: { data: InviteData }) {
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [status, setStatus] = useState<"loading" | "ready" | "fallback">("loading");
+  const [mudraPost, setMudraPost] = useState<number | null>(null);
+  const [mudraTarget, setMudraTarget] = useState<number | null>(null);
+  const mudraRef = useRef(0);
+  const [scrollProgress, setScrollProgress] = useState(0);
   const open = time >= duration;
   const finished = open && !import.meta.env.DEV;
+  const mudraPre = Math.max(0, Math.min(1, (time - 1.85) / (duration - 1.85))) * 0.5;
+  const baseMudra = mudraPost ?? mudraPre;
+  const mudra = open && scrollProgress > 0 ? 0.5 + scrollProgress * 0.5 : baseMudra;
 
   useEffect(() => {
     if (finished) return;
@@ -43,8 +52,16 @@ export function BloomingLotus({ data }: { data: InviteData }) {
     const setup = async () => {
       const [module, inner, outer] = await Promise.all([
         import("./renderer"),
-        loadImage("lotus-petal-inner.png"),
-        loadImage("lotus-petal-outer.png"),
+        loadImage(assets + "lotus-petal-inner.png"),
+        loadImage(assets + "lotus-petal-outer.png"),
+        loadImage(assets + "couple-illustration.png"),
+        loadImage(figmaAssets + "arch-bg.png"),
+        loadImage(figmaAssets + "ganapati.png"),
+        loadImage(figmaAssets + "ganeshay-namah.png"),
+        loadImage(figmaAssets + "lantern.png"),
+        loadImage(figmaAssets + "pillar-garland.png"),
+        loadImage(figmaAssets + "title-crest.png"),
+        loadImage(figmaAssets + "mudra.png"),
         ...Array.from(stage.current!.querySelectorAll("img"), (img) => img.decode()),
       ]);
       if (!alive) return;
@@ -123,11 +140,87 @@ export function BloomingLotus({ data }: { data: InviteData }) {
     };
   }, [resting]);
 
+  useEffect(() => {
+    if (!open) {
+      setScrollProgress(0);
+      return;
+    }
+    let frame = 0;
+    const updateScroll = () => {
+      frame = 0;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const p = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+      setScrollProgress(p);
+    };
+    const onScroll = () => {
+      if (frame === 0) frame = requestAnimationFrame(updateScroll);
+    };
+    updateScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      if (frame !== 0) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [open]);
+
   function seek(t: number) {
     position.current = t;
     flower.current?.draw(t, idle.current);
     setTime(t);
+    if (t < 1.85) {
+      setMudraPost(null);
+      setMudraTarget(null);
+    }
   }
+  useEffect(() => {
+    mudraRef.current = mudra;
+  }, [mudra]);
+
+  // Trigger a single continuous 0 -> 0.5 mudra animation at 1.85s during playback
+  // so there is zero velocity hitch when the lotus finishes at 3.0s.
+  useEffect(() => {
+    if (!playing || time < 1.85 || mudraPost !== null || mudraTarget !== null) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setMudraPost(0.5);
+      return;
+    }
+    setMudraPost(0);
+    setMudraTarget(0.5);
+  }, [playing, time, mudraPost, mudraTarget]);
+
+  useEffect(() => {
+    if (!open || mudraPost !== null || mudraTarget !== null) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setMudraPost(0.5);
+      return;
+    }
+    setMudraTarget(0.5);
+  }, [open, mudraPost, mudraTarget]);
+
+  useEffect(() => {
+    if (mudraTarget === null) return;
+    const from = mudraRef.current;
+    const to = mudraTarget;
+    if (Math.abs(to - from) < 0.001) {
+      setMudraPost(to);
+      setMudraTarget(null);
+      return;
+    }
+    const ms = Math.max(200, Math.abs(to - from) * 2600);
+    const start = performance.now();
+    let frame = 0;
+    function step(now: number) {
+      const k = Math.min(1, (now - start) / ms);
+      const next = from + (to - from) * k;
+      setMudraPost(next);
+      if (k < 1) frame = requestAnimationFrame(step);
+      else setMudraTarget(null);
+    }
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [mudraTarget]);
   useEffect(() => {
     if (!playing) return;
     origin.current = performance.now() - position.current * 1000;
@@ -150,96 +243,234 @@ export function BloomingLotus({ data }: { data: InviteData }) {
   }
   const glow = Math.sin(Math.PI * ease(time, 0, 0.62));
   const press = 1 - 0.05 * ease(time, 0, 0.1) + 0.82 * ease(time, 0.1, 0.55);
-  const longest = Math.max(data.groomName.length + data.brideName.length, 10);
+  const archReveal = ease(time, 1.0, 2.7);
+  const ganapatiReveal = ease(time, 1.4, 2.75);
+  const namahReveal = ease(time, 1.55, 2.8);
+  const lanternReveal = ease(time, 1.55, 2.85);
+  const garlandReveal = ease(time, 1.35, 2.75);
+  const titleReveal = ease(time, 1.75, 2.95);
+
+  const entranceLift = ease(scrollProgress, 0, 0.52);
+  const coupleReveal = ease(scrollProgress, 0.14, 0.48);
+  const coupleGlideUp = ease(scrollProgress, 0.5, 0.9);
+  const coupleY = 38 * (1 - coupleGlideUp);
+  const couplePhotoReveal = ease(scrollProgress, 0.48, 0.92);
+  const weddingEvent = data.events.find((e) => e.kind === "Wedding") ?? data.events[0];
+  const displayDate = data.weddingDate
+    ? new Date(data.weddingDate).toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })
+    : "28 January 2027";
+  const displayPlace =
+    [weddingEvent?.venue, weddingEvent?.address].filter(Boolean).join(", ") || "Jaipur, Rajasthan";
+
   return (
     <main className="bl-root">
-      <div className="bl-stage" ref={stage}>
-        {player}
-        <article className="bl-invite" aria-hidden={!open}>
-          <img alt="" src={assets + "invitation-background.webp"} className="bl-paper" />
-          <img
-            alt=""
-            src={assets + "palace.webp"}
-            className="bl-palace"
-            style={{ opacity: ease(time, 0.25, 0.65) }}
-          />
-          <img alt="" src={assets + "ornament.png"} className="bl-crest" />
-          <h1
-            style={{
-              fontSize: Math.max(6, Math.min(13.6, 138 / longest)) + "cqw",
-              opacity: ease(time, 2.04, 2.78),
-            }}
+      <div className="bl-scroll-track" data-scrollable={open}>
+        <div className="bl-stage" ref={stage}>
+          {player}
+          <article
+            className="bl-invite"
+            aria-label={`${data.groomName} & ${data.brideName} wedding invitation`}
+            aria-hidden={!open}
+            data-live={time >= 1.4 && scrollProgress < 0.5}
           >
-            {data.groomName} <span>&amp;</span> {data.brideName}
-          </h1>
-          <img
-            className="bl-couple"
-            alt={data.groomName + " and " + data.brideName}
-            src={assets + "couple-illustration.png"}
-            style={{ opacity: ease(time, 1.26, 2.16) }}
-          />
-        </article>
-        {!finished && (
-          <div className="bl-layer" style={{ visibility: open ? "hidden" : "visible" }}>
-            <canvas ref={surface} aria-hidden="true" />
-            {status === "loading" && (
-              <div className="bl-loading" role="status">
-                Opening invitation…
-              </div>
-            )}
-            <button
-              type="button"
-              className="bl-seal"
-              disabled={status !== "ready" || playing || time > 0}
-              onClick={activate}
+            {/* Revealed from bottom on white background as 1st page moves up & hands part */}
+            <div
+              className="bl-couple-copy"
               style={{
-                opacity: status === "ready" ? 1 - ease(time, 0.2, 0.52) : 0,
-                transform:
-                  "translate(-50%,-50%) perspective(600px) rotateX(" +
-                  glow * 7 +
-                  "deg) scale(" +
-                  press +
-                  ")",
-                filter:
-                  "drop-shadow(0 " +
-                  (5 + glow * 4) +
-                  "px 8px #74342080) drop-shadow(0 0 " +
-                  glow * 17 +
-                  "px rgba(255,214,113," +
-                  glow +
-                  "))",
+                opacity: coupleReveal,
+                transform: `translate3d(0, ${coupleY.toFixed(2)}svh, 0) scale(${(0.86 + 0.14 * coupleReveal).toFixed(4)})`,
               }}
             >
-              <img alt="" src={assets + "lotus-medallion.png"} />
-              <span style={{ opacity: 1 - ease(time, 0.18, 0.36) }}>
-                Tap to
-                <br />
-                bloom
-              </span>
-            </button>
-            {time > 0 && time < 1 && (
-              <div className="bl-sparks" aria-hidden="true">
-                {Array.from({ length: 14 }, (_, i) => {
-                  const p = ease(time, 0.1 + (i % 3) * 0.04, 0.75 + (i % 4) * 0.08);
-                  return (
-                    <i
-                      key={i}
-                      style={{
-                        transform:
-                          "rotate(" +
-                          i * 137.5 +
-                          "deg) translateY(" +
-                          (-12 - p * (15 + (i % 5) * 3)) +
-                          "cqw)",
-                        opacity: Math.sin(p * Math.PI),
-                      }}
-                    />
-                  );
-                })}
+              <div className="bl-couple-eyebrow">Wedding Invitation</div>
+              <h1 className="bl-couple-names">
+                <span className="bl-couple-name">{data.groomName}</span>
+                <span className="bl-couple-weds">weds</span>
+                <span className="bl-couple-name">{data.brideName}</span>
+              </h1>
+              <p className="bl-couple-date">{displayDate}</p>
+              <p className="bl-couple-place">{displayPlace}</p>
+            </div>
+
+            <img
+              className="bl-couple"
+              alt={`${data.groomName} and ${data.brideName}`}
+              src={assets + "couple-illustration.png"}
+              style={{
+                opacity: couplePhotoReveal,
+                transform: `translate3d(-50%, ${((1 - couplePhotoReveal) * 36).toFixed(2)}svh, 0)`,
+              }}
+            />
+
+            {/* 1st Figma Landing Page: moves up on scroll */}
+            <div
+              className="bl-entrance"
+              style={{
+                transform: `translate3d(0, ${(-entranceLift * 105).toFixed(2)}%, 0)`,
+              }}
+            >
+              <img
+                alt=""
+                src={figmaAssets + "arch-bg.png"}
+                className="bl-arch-bg"
+                style={{
+                  opacity: archReveal,
+                  transform: `scale(${(1.04 - 0.04 * archReveal).toFixed(4)})`,
+                }}
+              />
+              <img
+                alt=""
+                src={figmaAssets + "ganapati.png"}
+                className="bl-ganapati"
+                style={{
+                  opacity: ganapatiReveal,
+                  transform: `translateY(${((1 - ganapatiReveal) * 18).toFixed(1)}px) scale(${(0.92 + 0.08 * ganapatiReveal).toFixed(4)})`,
+                }}
+              />
+              <div
+                className="bl-ganeshay-namah"
+                aria-label="Shri Ganeshay Namah"
+                style={{
+                  opacity: namahReveal,
+                  transform: `translate(-50%, ${((1 - namahReveal) * 12).toFixed(1)}px)`,
+                }}
+              >
+                <img alt="" src={figmaAssets + "ganeshay-namah.png"} />
+              </div>
+              <div
+                className="bl-lantern bl-lantern--left"
+                aria-hidden="true"
+                style={{
+                  opacity: lanternReveal,
+                  transform: `translateY(${((1 - lanternReveal) * -22).toFixed(1)}px)`,
+                }}
+              >
+                <img alt="" src={figmaAssets + "lantern.png"} />
+              </div>
+              <div
+                className="bl-lantern bl-lantern--right"
+                aria-hidden="true"
+                style={{
+                  opacity: lanternReveal,
+                  transform: `translateY(${((1 - lanternReveal) * -22).toFixed(1)}px)`,
+                }}
+              >
+                <img alt="" src={figmaAssets + "lantern.png"} />
+              </div>
+              {(
+                [
+                  ["tl", false],
+                  ["bl", false],
+                  ["br", true],
+                  ["tr", true],
+                ] as const
+              ).map(([slot, right]) => (
+                <div
+                  className={`bl-garland-slot bl-garland-slot--${slot}`}
+                  key={slot}
+                  aria-hidden="true"
+                  style={{
+                    opacity: garlandReveal,
+                    transform: `scale(${(0.95 + 0.05 * garlandReveal).toFixed(4)})`,
+                  }}
+                >
+                  <div className={`bl-garland-rot${right ? " bl-garland-rot--right" : ""}`}>
+                    <div className="bl-garland-crop">
+                      <img alt="" src={figmaAssets + "pillar-garland.png"} />
+                    </div>
+                  </div>
+                </div>
+              ))}
+              <div
+                className="bl-title-crest"
+                aria-label="You are cordially invited to the wedding celebration. Please join us as we celebrate love, family, and new beginnings."
+                style={{
+                  opacity: titleReveal,
+                  transform: `translate(-50%, ${((1 - titleReveal) * 12).toFixed(1)}px) scale(${(0.95 + 0.05 * titleReveal).toFixed(4)})`,
+                }}
+              >
+                <img alt="" src={figmaAssets + "title-crest.png"} />
+              </div>
+            </div>
+
+            <MudraHands progress={mudra} src={figmaAssets + "mudra.png"} />
+
+            {open && scrollProgress < 0.2 && (
+              <div
+                className="bl-scroll-cue"
+                aria-hidden="true"
+                style={{ opacity: 1 - ease(scrollProgress, 0, 0.18) }}
+              >
+                <span>Scroll to reveal</span>
+                <span aria-hidden="true">⌄</span>
               </div>
             )}
-          </div>
-        )}
+          </article>
+          {!finished && (
+            <div className="bl-layer" style={{ visibility: open ? "hidden" : "visible" }}>
+              <canvas ref={surface} aria-hidden="true" />
+              {status === "loading" && (
+                <div className="bl-loading" role="status">
+                  Opening invitation…
+                </div>
+              )}
+              <button
+                type="button"
+                className="bl-seal"
+                disabled={status !== "ready" || playing || time > 0}
+                onClick={activate}
+                style={{
+                  opacity: status === "ready" ? 1 - ease(time, 0.2, 0.52) : 0,
+                  transform:
+                    "translate(-50%,-50%) perspective(600px) rotateX(" +
+                    glow * 7 +
+                    "deg) scale(" +
+                    press +
+                    ")",
+                  filter:
+                    "drop-shadow(0 " +
+                    (5 + glow * 4) +
+                    "px 8px #74342080) drop-shadow(0 0 " +
+                    glow * 17 +
+                    "px rgba(255,214,113," +
+                    glow +
+                    "))",
+                }}
+              >
+                <img alt="" src={assets + "lotus-medallion.png"} />
+                <span style={{ opacity: 1 - ease(time, 0.18, 0.36) }}>
+                  Tap to
+                  <br />
+                  bloom
+                </span>
+              </button>
+              {time > 0 && time < 1 && (
+                <div className="bl-sparks" aria-hidden="true">
+                  {Array.from({ length: 14 }, (_, i) => {
+                    const p = ease(time, 0.1 + (i % 3) * 0.04, 0.75 + (i % 4) * 0.08);
+                    return (
+                      <i
+                        key={i}
+                        style={{
+                          transform:
+                            "rotate(" +
+                            i * 137.5 +
+                            "deg) translateY(" +
+                            (-12 - p * (15 + (i % 5) * 3)) +
+                            "cqw)",
+                          opacity: Math.sin(p * Math.PI),
+                        }}
+                      />
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </div>
       {import.meta.env.DEV && (
         <details className="bl-review">
@@ -289,6 +520,44 @@ export function BloomingLotus({ data }: { data: InviteData }) {
                   </button>
                 ))}
               </div>
+              {open && (
+                <>
+                  <input
+                    aria-label="Mudra progress"
+                    type="range"
+                    min={0}
+                    max={1}
+                    step=".005"
+                    value={mudra}
+                    onChange={(e) => {
+                      const v = +e.target.value;
+                      setMudraTarget(null);
+                      setMudraPost(v);
+                      if (v >= 0.5) setScrollProgress((v - 0.5) * 2);
+                    }}
+                  />
+                  <div>
+                    {(
+                      [
+                        ["Hands Out", 0],
+                        ["Namaste", 0.5],
+                        ["Revealed", 1],
+                      ] as const
+                    ).map(([label, v]) => (
+                      <button
+                        key={label}
+                        aria-pressed={Math.abs(mudra - v) < 0.02}
+                        onClick={() => {
+                          setMudraTarget(v);
+                          if (v >= 0.5) setScrollProgress((v - 0.5) * 2);
+                        }}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
             </>
           ) : status === "loading" ? (
             "Preparing artwork"

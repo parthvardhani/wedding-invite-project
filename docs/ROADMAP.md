@@ -15,4 +15,4 @@ Do not advance phases automatically. Phase 3A still needs the user's visual appr
 
 - Timeless Grace template implemented. Pending visual review on mobile and desktop and local soundtrack integration. RSVP submission intentionally disabled.
 
-- Blooming Lotus isolated preview implemented. Browser visual and interaction validation pending.
+- Blooming Lotus isolated preview implemented. Folded-hands (`mudra.webp`) entrance interaction added after the lotus bloom; browser visual and interaction validation pending.
