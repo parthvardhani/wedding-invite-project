@@ -18,9 +18,9 @@ export function MudraHands({ progress, src }: MudraHandsProps) {
   const p = Math.max(0, Math.min(1, progress));
 
   const meet = smoother(p, 0, 0.5);
-  const part = smoother(p, 0.52, 0.96);
-  const fadeOut = smoother(p, 0.8, 0.99);
-  const blurPx = 8 * smoother(p, 0.66, 0.96);
+  const part = smoother(p, 0.5, 0.86);
+  const fadeOut = smoother(p, 0.72, 0.94);
+  const blurPx = 8 * smoother(p, 0.62, 0.9);
 
   const distanceCqw = p <= 0.5 ? -34 * (1 - meet) : -68 * part;
   const angle = p <= 0.5 ? -3.2 * (1 - meet) : -5 * part;

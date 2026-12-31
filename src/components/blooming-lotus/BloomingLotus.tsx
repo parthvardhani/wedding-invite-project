@@ -54,7 +54,9 @@ export function BloomingLotus({ data }: { data: InviteData }) {
         import("./renderer"),
         loadImage(assets + "lotus-petal-inner.png"),
         loadImage(assets + "lotus-petal-outer.png"),
-        loadImage(assets + "couple-illustration.png"),
+        loadImage(assets + "sky-bg.jpg"),
+        loadImage(assets + "couple-crest.png"),
+        loadImage(assets + "couple-invite-scene.png"),
         loadImage(figmaAssets + "arch-bg.png"),
         loadImage(figmaAssets + "ganapati.png"),
         loadImage(figmaAssets + "ganeshay-namah.png"),
@@ -250,21 +252,11 @@ export function BloomingLotus({ data }: { data: InviteData }) {
   const garlandReveal = ease(time, 1.35, 2.75);
   const titleReveal = ease(time, 1.75, 2.95);
 
-  const entranceLift = ease(scrollProgress, 0, 0.52);
-  const coupleReveal = ease(scrollProgress, 0.14, 0.48);
-  const coupleGlideUp = ease(scrollProgress, 0.5, 0.9);
-  const coupleY = 38 * (1 - coupleGlideUp);
-  const couplePhotoReveal = ease(scrollProgress, 0.48, 0.92);
-  const weddingEvent = data.events.find((e) => e.kind === "Wedding") ?? data.events[0];
-  const displayDate = data.weddingDate
-    ? new Date(data.weddingDate).toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      })
-    : "28 January 2027";
-  const displayPlace =
-    [weddingEvent?.venue, weddingEvent?.address].filter(Boolean).join(", ") || "Jaipur, Rajasthan";
+  const entranceLift = ease(scrollProgress, 0, 0.42);
+  const coupleReveal = ease(scrollProgress, 0.06, 0.34);
+  const coupleGlideUp = ease(scrollProgress, 0.36, 0.78);
+  const coupleY = 43 * (1 - coupleGlideUp);
+  const couplePhotoReveal = ease(scrollProgress, 0.38, 0.85);
 
   return (
     <main className="bl-root">
@@ -275,33 +267,36 @@ export function BloomingLotus({ data }: { data: InviteData }) {
             className="bl-invite"
             aria-label={`${data.groomName} & ${data.brideName} wedding invitation`}
             aria-hidden={!open}
-            data-live={time >= 1.4 && scrollProgress < 0.5}
+            data-live={time >= 1.4}
           >
+            <img
+              alt=""
+              src={assets + "sky-bg.jpg"}
+              className="bl-sky-bg"
+              style={{
+                opacity: ease(scrollProgress, 0.08, 0.42),
+                transform: `translate3d(0, ${(-scrollProgress * 2).toFixed(2)}%, 0) scale(${(1.04 - 0.03 * scrollProgress).toFixed(4)})`,
+              }}
+            />
             {/* Revealed from bottom on white background as 1st page moves up & hands part */}
             <div
               className="bl-couple-copy"
+              aria-label={`Wedding Invitation: ${data.groomName} weds ${data.brideName}, 15th Feb 2027, Udaipur, Rajasthan`}
               style={{
                 opacity: coupleReveal,
-                transform: `translate3d(0, ${coupleY.toFixed(2)}svh, 0) scale(${(0.86 + 0.14 * coupleReveal).toFixed(4)})`,
+                transform: `translate3d(-50%, ${coupleY.toFixed(2)}svh, 0) scale(${(0.86 + 0.14 * coupleReveal).toFixed(4)})`,
               }}
             >
-              <div className="bl-couple-eyebrow">Wedding Invitation</div>
-              <h1 className="bl-couple-names">
-                <span className="bl-couple-name">{data.groomName}</span>
-                <span className="bl-couple-weds">weds</span>
-                <span className="bl-couple-name">{data.brideName}</span>
-              </h1>
-              <p className="bl-couple-date">{displayDate}</p>
-              <p className="bl-couple-place">{displayPlace}</p>
+              <img alt="" src={assets + "couple-crest.png"} className="bl-couple-crest" />
             </div>
 
             <img
               className="bl-couple"
               alt={`${data.groomName} and ${data.brideName}`}
-              src={assets + "couple-illustration.png"}
+              src={assets + "couple-invite-scene.png"}
               style={{
                 opacity: couplePhotoReveal,
-                transform: `translate3d(-50%, ${((1 - couplePhotoReveal) * 36).toFixed(2)}svh, 0)`,
+                transform: `translate3d(-50%, ${((1 - couplePhotoReveal) * 28).toFixed(2)}svh, 0)`,
               }}
             />
 
