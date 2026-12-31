@@ -31,9 +31,6 @@ const HIDDEN_TEMPLATES: TemplateMeta[] = [
     thumbnail: cinematicThumb,
     component: RoyalCinematicTemplate,
   },
-];
-
-export const TEMPLATES: TemplateMeta[] = [
   {
     id: "timeless-grace",
     name: "Timeless Grace",
@@ -45,8 +42,10 @@ export const TEMPLATES: TemplateMeta[] = [
   },
 ];
 
+export const TEMPLATES: TemplateMeta[] = [];
+
 const ALL_TEMPLATES: TemplateMeta[] = [...TEMPLATES, ...HIDDEN_TEMPLATES];
 
 export function getTemplate(id: string | undefined): TemplateMeta {
-  return ALL_TEMPLATES.find((t) => t.id === id) ?? TEMPLATES[0];
+  return ALL_TEMPLATES.find((t) => t.id === id) ?? ALL_TEMPLATES[0];
 }

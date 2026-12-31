@@ -199,7 +199,9 @@ function Landing() {
         </div>
 
         {/* 5-Column Staggered iPhone Showcase */}
-        {TEMPLATES[0] && <IPhoneShowcase templateName={TEMPLATES[0].name} />}
+        <IPhoneShowcase
+          templateName={TEMPLATES[0]?.name ?? SIGNATURE_CARDS[0]?.name ?? "Wedding Invitation"}
+        />
       </section>
 
       {/* The Invitation Edit */}
